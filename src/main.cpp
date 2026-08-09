@@ -10,7 +10,7 @@
 //IN2 & IN3 = Forwards (if pitch is negative)
 //IN1 & IN4 = Backwards (if pitch is positive)
 
-#define MIN_DUTY 50
+#define MIN_DUTY 92
 
 #define ENA_PIN 3
 #define ENB_PIN 2
@@ -25,7 +25,7 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP =17, KI = 30, KD = 0;
+  float KP = 0, KI = 0, KD = 0;
   
   float error;
   float last_error;
@@ -78,10 +78,21 @@ void setup() {
 
     last_time = micros();
   }
+
+  //Driving motors for testing
+  analogWrite(ENA_PIN, MIN_DUTY);
+  analogWrite(ENB_PIN, MIN_DUTY);
+  
+  digitalWrite(IN1_PIN, HIGH);
+  digitalWrite(IN2_PIN, LOW);
+
+  digitalWrite(IN4_PIN, HIGH);
+  digitalWrite(IN3_PIN, LOW);
 }
 
 void loop() {
-
+  
+  /*
   //Only perform calculations upon successful read
   if(read_IMU(imu) == 0) {
     current_time = micros();
@@ -92,6 +103,7 @@ void loop() {
 
     PID_control(pid, attitude, dt);
   }
+  */
 }
 
 // put function definitions here:
@@ -145,11 +157,11 @@ void PID_control (PID &controller, Attitude &orientation, float dt) {
     float duty = fabs(controller.output);
 
     //Deadband filter to reduce jittering around 0°
-    if (duty < 8){
+    if (duty < 10){
       duty = 0;
     }
     else{
-      duty = MIN_DUTY + (duty * (255.0 - MIN_DUTY) / 255.0);
+      duty = MIN_DUTY + ((duty -10) * (255.0 - MIN_DUTY) / (255.0 - 10));
       //Next step: make motor spin in correct direction with duty cycle based on controller output.
     }
     //Front of robot pointing up. Move back to compensate.
