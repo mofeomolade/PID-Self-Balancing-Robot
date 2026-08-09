@@ -10,13 +10,13 @@
 //IN2 & IN3 = Forwards (if pitch is negative)
 //IN1 & IN4 = Backwards (if pitch is positive)
 
-#define MIN_DUTY 40
+#define MIN_DUTY 50
 
 #define ENA_PIN 3
 #define ENB_PIN 2
 
 #define TARGET_ANGLE 0
-#define MAX_ANGLE 70 //Shutdown angle to prevent
+#define MAX_ANGLE 55 //Shutdown angle to prevent
 
 //Structs to utilize custom MPU_6050 library
 struct IMU imu;
@@ -25,7 +25,7 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP = 22, KI = 0, KD = 0;
+  float KP =17, KI = 30, KD = 0;
   
   float error;
   float last_error;
@@ -81,12 +81,12 @@ void setup() {
 }
 
 void loop() {
-  current_time = micros();
-  dt = (current_time - last_time) / 1000000.0; //Measure dt for PID calculus and IMU data filtering
-  last_time = current_time;
 
   //Only perform calculations upon successful read
   if(read_IMU(imu) == 0) {
+    current_time = micros();
+    dt = (current_time - last_time) / 1000000.0; //Measure dt for PID calculus and IMU data filtering
+    last_time = current_time;
     correct_IMU(imu, offset);
     filter_IMU(imu, attitude, dt);
 
@@ -126,7 +126,7 @@ void motor_shutdown (void) {
 
 void PID_control (PID &controller, Attitude &orientation, float dt) {
   controller.error = attitude.pitch;
-  float absolute_error = abs(controller.error);
+  float absolute_error = fabs(controller.error);
   controller.error_sum += (controller.error * dt);
   
   //Check that the robot angle does't exceed maximum tilt
@@ -142,10 +142,16 @@ void PID_control (PID &controller, Attitude &orientation, float dt) {
     else if(controller.output < -255) {
       controller.output = -255;
     }
-    float duty = abs(controller.output);
-    duty = MIN_DUTY + (duty * (255.0 - MIN_DUTY) / 255.0);
-    //Next step: make motor spin in correct direction with duty cycle based on controller output.
-  
+    float duty = fabs(controller.output);
+
+    //Deadband filter to reduce jittering around 0°
+    if (duty < 8){
+      duty = 0;
+    }
+    else{
+      duty = MIN_DUTY + (duty * (255.0 - MIN_DUTY) / 255.0);
+      //Next step: make motor spin in correct direction with duty cycle based on controller output.
+    }
     //Front of robot pointing up. Move back to compensate.
     if(controller.output > 0) {
       drive_backwards(duty);
