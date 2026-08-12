@@ -10,13 +10,13 @@
 //IN2 & IN3 = Forwards (if pitch is negative)
 //IN1 & IN4 = Backwards (if pitch is positive)
 
-#define MIN_DUTY 92
-
 #define ENA_PIN 3
 #define ENB_PIN 2
 
 #define TARGET_ANGLE 0
 #define MAX_ANGLE 55 //Shutdown angle to prevent
+#define MIN_DUTY 100
+#define DUTY_DEADBAND 15
 
 //Structs to utilize custom MPU_6050 library
 struct IMU imu;
@@ -25,7 +25,7 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP = 0, KI = 0, KD = 0;
+  float KP = 16, KI = 9, KD = 1.5;
   
   float error;
   float last_error;
@@ -78,21 +78,10 @@ void setup() {
 
     last_time = micros();
   }
-
-  //Driving motors for testing
-  analogWrite(ENA_PIN, MIN_DUTY);
-  analogWrite(ENB_PIN, MIN_DUTY);
-  
-  digitalWrite(IN1_PIN, HIGH);
-  digitalWrite(IN2_PIN, LOW);
-
-  digitalWrite(IN4_PIN, HIGH);
-  digitalWrite(IN3_PIN, LOW);
 }
 
 void loop() {
   
-  /*
   //Only perform calculations upon successful read
   if(read_IMU(imu) == 0) {
     current_time = micros();
@@ -103,7 +92,6 @@ void loop() {
 
     PID_control(pid, attitude, dt);
   }
-  */
 }
 
 // put function definitions here:
@@ -138,7 +126,14 @@ void motor_shutdown (void) {
 
 void PID_control (PID &controller, Attitude &orientation, float dt) {
   controller.error = attitude.pitch;
+
   float absolute_error = fabs(controller.error);
+
+  //Ignore very small angles
+  if(absolute_error < 0.3){
+    controller.error = 0;
+  }
+
   controller.error_sum += (controller.error * dt);
   
   //Check that the robot angle does't exceed maximum tilt
@@ -157,11 +152,11 @@ void PID_control (PID &controller, Attitude &orientation, float dt) {
     float duty = fabs(controller.output);
 
     //Deadband filter to reduce jittering around 0°
-    if (duty < 10){
+    if (duty < DUTY_DEADBAND){
       duty = 0;
     }
     else{
-      duty = MIN_DUTY + ((duty -10) * (255.0 - MIN_DUTY) / (255.0 - 10));
+      duty = MIN_DUTY + ((duty - DUTY_DEADBAND) * (255.0 - MIN_DUTY) / (255.0 - DUTY_DEADBAND));
       //Next step: make motor spin in correct direction with duty cycle based on controller output.
     }
     //Front of robot pointing up. Move back to compensate.
