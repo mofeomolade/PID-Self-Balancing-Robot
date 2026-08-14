@@ -25,7 +25,7 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP = 16, KI = 9, KD = 1.5;
+  float KP = 16, KI = 0, KD = 0;
   
   float error;
   float last_error;
@@ -130,7 +130,7 @@ void PID_control (PID &controller, Attitude &orientation, float dt) {
   float absolute_error = fabs(controller.error);
 
   //Ignore very small angles
-  if(absolute_error < 0.3){
+  if(absolute_error < 1.5){
     controller.error = 0;
   }
 
