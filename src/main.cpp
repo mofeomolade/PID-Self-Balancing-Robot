@@ -14,7 +14,7 @@
 #define ENB_PIN 2
 
 #define TARGET_ANGLE 0
-#define MAX_ANGLE 55 //Shutdown angle to prevent
+#define MAX_ANGLE 60//Shutdown angle to prevent
 #define MIN_DUTY 100
 #define DUTY_DEADBAND 15
 
@@ -25,7 +25,7 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP = 16, KI = 0, KD = 0;
+  float KP = 21, KI = 2, KD = 0;
   
   float error;
   float last_error;
@@ -130,7 +130,7 @@ void PID_control (PID &controller, Attitude &orientation, float dt) {
   float absolute_error = fabs(controller.error);
 
   //Ignore very small angles
-  if(absolute_error < 1.5){
+  if(absolute_error < 2){
     controller.error = 0;
   }
 
