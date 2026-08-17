@@ -15,7 +15,7 @@
 
 #define TARGET_ANGLE 0
 #define MAX_ANGLE 60//Shutdown angle to prevent
-#define MIN_DUTY 100
+#define MIN_DUTY 60
 #define DUTY_DEADBAND 15
 
 //Structs to utilize custom MPU_6050 library
@@ -25,13 +25,13 @@ struct Attitude attitude;
 
 //All relevant variables for PID control can be called by function in a single struct
 struct PID {
-  float KP = 21, KI = 2, KD = 0;
+  float KP = 21.0f, KI = 0.0f, KD = 0.0f;
   
   float error;
   float last_error;
-  float error_sum = 0;
+  float error_sum = 0.0f;
 
-  float output = 0;
+  float output = 0.0f;
 };
 
 struct PID pid; //Initialize PID struct to access control data globally
@@ -74,7 +74,7 @@ void setup() {
     //Initial orientation calculation so starting position reflects actual orientation
     attitude.pitch = atan2(-imu.accel_x, sqrt( imu.accel_y * imu.accel_y+ imu.accel_z * imu.accel_z)) * RAD_TO_DEGREES;
     attitude.roll = atan2(imu.accel_y, imu.accel_z) * RAD_TO_DEGREES;
-    attitude.yaw = 0.0; //Yaw set to zero with respect to initial position
+    attitude.yaw = 0.0f; //Yaw set to zero with respect to initial position
 
     last_time = micros();
   }

@@ -9,7 +9,7 @@
 #define WAKE_CMD 0X00
 #define ACCEL_START_REGISTER 0x3B
 #define RAD_TO_DEGREES 180.0 / PI
-#define GYRO_DEADBAND 0.15
+#define GYRO_DEADBAND 0.15f
 
 struct IMU {
   float accel_x, accel_y, accel_z;

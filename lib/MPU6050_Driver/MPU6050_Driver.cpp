@@ -84,8 +84,8 @@ int read_IMU(IMU &data) {
 void offset_test(IMU &data, Offset &calibration){
 
   //Set up variables to hold the total offsets for a calibration test
-  float sum_accel_x = 0, sum_accel_y = 0, sum_accel_z = 0;
-  float sum_gyro_x = 0, sum_gyro_y = 0, sum_gyro_z = 0; 
+  float sum_accel_x = 0.0f, sum_accel_y = 0.0f, sum_accel_z = 0.0f;
+  float sum_gyro_x = 0.0f, sum_gyro_y = 0.0f, sum_gyro_z = 0.0f; 
   float sample_size = 1000; 
 
   //Loop 1000x to get a reasoble offset average
@@ -95,7 +95,7 @@ void offset_test(IMU &data, Offset &calibration){
     //Track the total accelerometer offset across 1000 runs
     sum_accel_x += data.accel_x;
     sum_accel_y += data.accel_y;
-    sum_accel_z += data.accel_z - 1.0;
+    sum_accel_z += data.accel_z - 1.0f;
     
     //Track the total gyroscope offset across 1000 rus
     sum_gyro_x += data.gyro_x;
@@ -126,23 +126,23 @@ void correct_IMU (IMU &data, Offset &calibration){
 
   //Deadband filter
   //Angular acceleration must have large enough magnitude to filter out gyroscope noise 
-  if (fabs(data.gyro_x) < GYRO_DEADBAND) data.gyro_x = 0.0;
-  if (fabs(data.gyro_y) < GYRO_DEADBAND) data.gyro_y = 0.0;
-  if (fabs(data.gyro_z) < GYRO_DEADBAND) data.gyro_z = 0.0;
+  if (fabs(data.gyro_x) < GYRO_DEADBAND) data.gyro_x = 0.0f;
+  if (fabs(data.gyro_y) < GYRO_DEADBAND) data.gyro_y = 0.0f;
+  if (fabs(data.gyro_z) < GYRO_DEADBAND) data.gyro_z = 0.0f;
 }
 
 void filter_IMU (IMU &data, Attitude &orientation, float dt){
   //Complementary filter function: Angle(t) = alpha * [Angle(t-1) + Gyro_angle * delta_t] + (1 - alpha) * Accelerometer_angle
   
-  const float alpha = 0.96; //96% weight in gyro reading, 4% weight in accelerometer reading
+  const float alpha = 0.96f; //96% weight in gyro reading, 4% weight in accelerometer reading
 
   //Use trig to calculate pitch and roll based on accelerometer readings
   float accel_pitch = atan2(-data.accel_x, sqrt( data.accel_y * data.accel_y + data.accel_z * data.accel_z )) * RAD_TO_DEGREES;
   float accel_roll = atan2(data.accel_y, data.accel_z) * RAD_TO_DEGREES;
 
   //Combine accelerometer trig calculations with raw gyroscope readings
-  orientation.pitch = alpha * (orientation.pitch + data.gyro_y *dt) + (1.0 - alpha) * accel_pitch;
-  orientation.roll = alpha * (orientation.roll + data.gyro_x *dt) + (1.0 - alpha) * accel_roll;
+  orientation.pitch = alpha * (orientation.pitch + data.gyro_y *dt) + (1.0f - alpha) * accel_pitch;
+  orientation.roll = alpha * (orientation.roll + data.gyro_x *dt) + (1.0f - alpha) * accel_roll;
 
   //Yaw bases only on gyro because rotation about z-axis doesn't affect accelerometer reading
   orientation.yaw += data.gyro_z * dt;
