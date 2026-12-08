@@ -38,6 +38,5 @@ A two-wheeled self-balancing robot running on an **ESP32-C3** that reuses the cu
 - *Duty Mapping & Actuation:* Applies `DUTY_DEADBAND` (`15`) and linearly scales magnitudes at or above the deadband into `[MIN_DUTY, 255]` (`60`–`255`) before driving `ENA` (GPIO 3) and `ENB` (GPIO 2) at 1 kHz.
 
 ## Project Structure & Links
-- *Main Firmware:* [src/main.cpp](https://github.com/mofeomolade/PID-Self-Balancing-Robot/tree/main/src) (`setup()`, `loop()`, `PID_control()`, `drive_forward()`, `drive_backwards()`, `motor_shutdown()`)
-- *IMU Driver Source:* [IMU-Orientation-Tracker](https://github.com/mofeomolade/IMU-Orientation-Tracker) (`MPU6050_Driver.h` / [IMU-Orientation-Tracker/src/main.cpp](https://github.com/mofeomolade/IMU-Orientation-Tracker/raw/refs/heads/main/src/main.cpp))
-- *Project Overview:* [Self-Balancing Robot](http://mofeomolade.github.io/projects)
+- *Main Firmware:* [src/main.cpp](https://github.com/mofeomolade/PID-Self-Balancing-Robot/tree/main/src)
+- *IMU Driver Source:* [IMU-Orientation-Tracker](https://github.com/mofeomolade/IMU-Orientation-Tracker)
