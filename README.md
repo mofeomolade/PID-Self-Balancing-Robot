@@ -9,7 +9,7 @@ A two-wheeled self-balancing robot running on an **ESP32-C3** that reuses the cu
 | *Microcontroller* | ESP32-C3 | 8-bit PWM resolution (`analogWriteResolution(8)`), 1 kHz PWM (`analogWriteFrequency(1000)`) |
 | *IMU Sensor* | MPU-6050 | I2C bus on `SDA` = GPIO 6, `SCL` = GPIO 7; 14-byte burst read (`0x3B`–`0x48`), 1,000-sample startup offset calibration |
 | *Sensor Fusion* | Complementary Filter | `alpha = 0.96` (96% gyro, 4% accel pitch/roll), dynamic `dt` via `micros()`, `GYRO_DEADBAND = 0.3` |
-| *Control Loop* | Closed-Loop PID | `KP = 21.0f`, `KI = 0.0f`, `KD = 0.0f` (initialized in `struct PID`), `TARGET_ANGLE = 0`, `MAX_ANGLE = 60` deg cutoff |
+| *Control Loop* | Closed-Loop PID | `KP = 15.3f`, `KI = 4.8f`, `KD = 0.9f` (initialized in `struct PID`), `TARGET_ANGLE = 0`, `MAX_ANGLE = 60` deg cutoff |
 | *PWM Scaling* | `MIN_DUTY = 60`, `DUTY_DEADBAND = 15` | Clamped to `[-255, 255]`, mapped above `DUTY_DEADBAND` to `[60, 255]` |
 | *Motor Pins* | `ENA` = GPIO 3, `ENB` = GPIO 2 | Direction pins: `IN1` = GPIO 20, `IN2` = GPIO 8, `IN3` = GPIO 9, `IN4` = GPIO 10 |
 
